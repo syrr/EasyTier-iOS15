@@ -1,4 +1,11 @@
-# EasyTier iOS/macOS Client
+# EasyTier iOS/macOS Client — iOS 15 Fallback Fork
+
+> [!IMPORTANT]
+> **This is an unofficial iOS 15 fallback fork.** Upstream [EasyTier/EasyTier-iOS](https://github.com/EasyTier/EasyTier-iOS) requires iOS 16 or later and does not plan to support iOS 15 (see upstream issues [#8](https://github.com/EasyTier/EasyTier-iOS/issues/8) and [#23](https://github.com/EasyTier/EasyTier-iOS/issues/23)). This fork lowers the deployment target to **iOS 15.0** so the app can run on iOS 15 devices (e.g. TrollStore devices kept on iOS 15). iOS 16+ keeps the native implementation; only iOS 15 is degraded.
+>
+> - **Download:** TrollStore IPA from [Releases](https://github.com/syrr/EasyTier-iOS15/releases)
+> - **iOS 15 degradations:** no App Shortcuts / interactive widget / Control Center toggle (widget is display-only), the `excludeCellularServices` / `excludeAPNs` / `excludeDeviceCommunication` tunnel options have no effect, multi-line text fields become single-line. Details in [docs/ios15-fallback.md](docs/ios15-fallback.md).
+> - On iOS 16 or later, please use the upstream App Store / nightly build instead.
 
 [简体中文](README_CN.md) | [English](README.md)
 

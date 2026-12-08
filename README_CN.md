@@ -1,4 +1,11 @@
-# EasyTier iOS/macOS 客户端
+# EasyTier iOS/macOS 客户端 — iOS 15 降级 Fork
+
+> [!IMPORTANT]
+> **这是非官方的 iOS 15 降级 fork。** 上游 [EasyTier/EasyTier-iOS](https://github.com/EasyTier/EasyTier-iOS) 最低要求 iOS 16，且明确不计划支持 iOS 15（见上游 issue [#8](https://github.com/EasyTier/EasyTier-iOS/issues/8) 和 [#23](https://github.com/EasyTier/EasyTier-iOS/issues/23)）。本 fork 把 deployment target 降到 **iOS 15.0**，让 App 能在 iOS 15 设备上运行（例如为巨魔停留在 iOS 15 的设备）。iOS 16+ 保持原生实现，仅 iOS 15 降级。
+>
+> - **下载：** [Releases](https://github.com/syrr/EasyTier-iOS15/releases) 里的 TrollStore IPA
+> - **iOS 15 降级项：** 无快捷指令 / 交互式 Widget / 控制中心开关（Widget 只显示状态），`excludeCellularServices` / `excludeAPNs` / `excludeDeviceCommunication` 三个隧道选项无效，多行输入框降为单行。详见 [docs/ios15-fallback.md](docs/ios15-fallback.md)。
+> - iOS 16 及以上请使用上游 App Store / nightly 版本。
 
 [简体中文](README_CN.md) | [English](README.md)
 

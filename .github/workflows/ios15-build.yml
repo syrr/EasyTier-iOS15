@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - ios15-fallback
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 permissions:
