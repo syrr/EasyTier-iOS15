@@ -47,8 +47,10 @@ struct LogView<Manager: NetworkExtensionManagerProtocol>: View {
                         }
                         .padding()
                         .onChange(of: tailer.logContent) { _ in
-                            // Auto-scroll to bottom on update
-                            withAnimation {
+                            // Auto-scroll to bottom on update. No animation:
+                            // restarting it on every append makes the log
+                            // jitter, especially with LazyVStack on iOS 15.
+                            if tailer.isWatching {
                                 proxy.scrollTo(bottomID, anchor: .bottom)
                             }
                         }

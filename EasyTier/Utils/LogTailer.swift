@@ -5,7 +5,7 @@ import Combine
 import EasyTierShared
 
 struct LogLine: Identifiable, Equatable {
-    let id = UUID()
+    let id: Int
     let text: String
 }
 
@@ -20,6 +20,9 @@ class LogTailer: ObservableObject {
     private var fileHandle: FileHandle?
     private var source: DispatchSourceFileSystemObject?
     private var lastOffset: UInt64 = 0
+    private var nextLineID = 0
+    private var pendingText = ""
+    private var flushWorkItem: DispatchWorkItem?
     
     /// Starts watching a specific file in an App Group
     func startWatching(appGroupID: String, filename: String, fromStart: Bool) {
@@ -104,11 +107,39 @@ class LogTailer: ObservableObject {
     }
 
     private func updateLog(_ logs: String, replaceAll: Bool = false) {
+        if replaceAll {
+            flushWorkItem?.cancel()
+            flushWorkItem = nil
+            pendingText = ""
+            applyLog(logs, replaceAll: true)
+            return
+        }
+        // Coalesce bursts: publishing on every file-write event makes the
+        // log view re-layout and re-scroll constantly (visible jitter).
+        pendingText += logs
+        guard flushWorkItem == nil else { return }
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.flushWorkItem = nil
+            let text = self.pendingText
+            self.pendingText = ""
+            if !text.isEmpty {
+                self.applyLog(text, replaceAll: false)
+            }
+        }
+        flushWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem)
+    }
+
+    private func applyLog(_ logs: String, replaceAll: Bool) {
         let maxLines = max(1, logPreservedLines)
         let newLines = logs
             .split(separator: "\n")
             .suffix(maxLines)
-            .map { LogLine(text: String($0)) }
+            .map { line -> LogLine in
+                defer { nextLineID += 1 }
+                return LogLine(id: nextLineID, text: String(line))
+            }
         let lines =
             (replaceAll ? [] : self.logContent).suffix(
                 max(0, maxLines - newLines.count)
@@ -124,6 +155,9 @@ class LogTailer: ObservableObject {
     }
     
     func stop() {
+        flushWorkItem?.cancel()
+        flushWorkItem = nil
+        pendingText = ""
         source?.cancel()
         source = nil
         fileHandle = nil
