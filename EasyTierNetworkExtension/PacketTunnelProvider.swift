@@ -327,7 +327,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     private func handleInstanceEvent(_ event: TunnelInstanceEvent) {
-        breadcrumb("instance event \(event.event) gen=\(event.generation)")
+        // Skip "update": it can fire often on busy networks and would
+        // churn the breadcrumb file during long-running sessions.
+        if event.event != "update" {
+            breadcrumb("instance event \(event.event) gen=\(event.generation)")
+        }
         settingsQueue.async { [weak self] in
             guard let self, self.activeTunnelGeneration != nil, self.tunnelSession != nil else { return }
             // A Rust timeout must be able to cancel even if an OS settings
