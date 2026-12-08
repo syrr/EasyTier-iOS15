@@ -339,16 +339,46 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
         }
     }
 
+    @ViewBuilder
+    func modeButton(_ mode: EasyTierConnectionMode, titleKey: LocalizedStringKey) -> some View {
+        Button {
+            connectionModeBinding.wrappedValue = mode
+        } label: {
+            Text(titleKey)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .background(
+                    connectionMode == mode
+                        ? Color.secondary.opacity(0.25)
+                        : Color.clear
+                )
+                .cornerRadius(7)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+    }
+
     var manageSheet: some View {
         AdaptiveNavigationStack {
             Form {
                 Section("web_management.connection_mode") {
-                    Picker("web_management.connection_mode", selection: connectionModeBinding) {
-                        Text("web_management.mode.local").tag(EasyTierConnectionMode.local)
-                        Text("web_management.title").tag(EasyTierConnectionMode.web)
+                    if #available(iOS 16.0, macOS 13.0, *) {
+                        Picker("web_management.connection_mode", selection: connectionModeBinding) {
+                            Text("web_management.mode.local").tag(EasyTierConnectionMode.local)
+                            Text("web_management.title").tag(EasyTierConnectionMode.web)
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(isPending || isConnected)
+                    } else {
+                        // iOS 15: segmented Picker with this async custom
+                        // binding does not reliably deliver selection
+                        // changes inside a Form; use explicit buttons.
+                        HStack(spacing: 0) {
+                            modeButton(.local, titleKey: "web_management.mode.local")
+                            modeButton(.web, titleKey: "web_management.title")
+                        }
+                        .disabled(isPending || isConnected)
                     }
-                    .pickerStyle(.segmented)
-                    .disabled(isPending || isConnected)
                 }
                 if connectionMode == .local {
                 Section("network") {
@@ -508,8 +538,12 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
                 placement: .cancellationAction
             )
             .alert("add_new_network", isPresented: $showNewNetworkAlert) {
-                TextField("config_name", text: $newNetworkInput)
-                    .adaptiveNoTextInputAutocapitalization()
+                if #available(iOS 16.0, macOS 13.0, *) {
+                    TextField("config_name", text: $newNetworkInput)
+                        .adaptiveNoTextInputAutocapitalization()
+                } else {
+                    TextField("config_name", text: $newNetworkInput)
+                }
                 if #available(iOS 26.0, macOS 26.0, *) {
                     Button(role: .cancel) {}
                     Button("network.create", role: .confirm, action: createProfile)
@@ -519,8 +553,12 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
                 }
             }
             .alert("edit_config_name", isPresented: $showEditConfigNameAlert) {
-                TextField("config_name", text: $editConfigNameInput)
-                    .adaptiveNoTextInputAutocapitalization()
+                if #available(iOS 16.0, macOS 13.0, *) {
+                    TextField("config_name", text: $editConfigNameInput)
+                        .adaptiveNoTextInputAutocapitalization()
+                } else {
+                    TextField("config_name", text: $editConfigNameInput)
+                }
                 Button("common.cancel") {}
                 Button("save") {
                     commitConfigNameEdit()

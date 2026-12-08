@@ -46,11 +46,19 @@ extension View {
 #endif
     }
     
+    /// `textInputAutocapitalization` requires iOS 16; on iOS 15 the
+    /// unguarded modifier also makes alert text fields disappear, because
+    /// the alert builder does not recognise the wrapped field.
+    @ViewBuilder
     func adaptiveNoTextInputAutocapitalization() -> some View {
 #if os(iOS)
-        return self.textInputAutocapitalization(.never)
+        if #available(iOS 16.0, *) {
+            self.textInputAutocapitalization(.never)
+        } else {
+            self.autocapitalization(.none)
+        }
 #else
-        return self
+        self
 #endif
     }
 
