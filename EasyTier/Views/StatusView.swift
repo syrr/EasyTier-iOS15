@@ -47,8 +47,13 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
     var body: some View {
         Group {
             if sizeClass == .regular {
-                ViewThatFits(in: .horizontal) {
-                    doubleComlum
+                if #available(iOS 16.0, macOS 13.0, *) {
+                    ViewThatFits(in: .horizontal) {
+                        doubleComlum
+                        singleColumn
+                    }
+                } else {
+                    // iOS 15 fallback: ViewThatFits requires iOS 16.
                     singleColumn
                 }
             } else {
@@ -142,7 +147,7 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
             info
 #endif
         }
-        .formStyle(.grouped)
+        .adaptiveGroupedFormStyle()
     }
     
     var doubleComlum: some View {
@@ -166,7 +171,7 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
                     peerInfo
                 }
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
             .columnGutter(.trailing)
             .frame(minWidth: columnMinWidth, maxWidth: columnMaxWidth)
             Form {
@@ -174,7 +179,7 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
                     TimelineLogPanel(events: status?.events ?? [])
                 }
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
             .columnGutter(.leading)
             .frame(minWidth: columnMinWidth)
         }

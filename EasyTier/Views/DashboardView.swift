@@ -61,7 +61,7 @@ private struct ProfileTextEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        AdaptiveNavigationStack {
             VStack(spacing: 0) {
                 TextEditor(text: $text)
                     .font(.system(.body, design: .monospaced))
@@ -243,16 +243,16 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
         } else if isConnected {
             Form {
                 Section("web_management.title") {
-                    LabeledContent("web_management.status.label", value: webStatusLabel)
+                    AdaptiveLabeledContent("web_management.status.label", value: webStatusLabel)
                     if let instanceName = webStatus?.instanceName, !instanceName.isEmpty {
-                        LabeledContent("web_management.instance", value: instanceName)
+                        AdaptiveLabeledContent("web_management.instance", value: instanceName)
                     }
                     if let error = webStatus?.error, !error.isEmpty {
                         Text(error).foregroundStyle(.red)
                     }
                 }
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
         } else {
             WebManagementEditView(
                 server: $webServer,
@@ -340,7 +340,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
     }
 
     var manageSheet: some View {
-        NavigationStack {
+        AdaptiveNavigationStack {
             Form {
                 Section("web_management.connection_mode") {
                     Picker("web_management.connection_mode", selection: connectionModeBinding) {
@@ -493,7 +493,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
                 }
                 }
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
             .navigationTitle("device.management")
             .adaptiveNavigationBarTitleInline()
             .toolbar {
@@ -530,7 +530,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
     }
 
     var body: some View {
-        NavigationStack {
+        AdaptiveNavigationStack {
             mainView
                 .navigationTitle(connectionMode == .web ? String(localized: "web_management.title") : (selectedSession.session?.name ?? String(localized: "select_network")))
             .toolbar {
@@ -612,7 +612,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
             }
             while !Task.isCancelled {
                 refreshWebStatus()
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
         .onChange(of: scenePhase) { newPhase in

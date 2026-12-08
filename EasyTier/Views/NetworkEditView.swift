@@ -30,13 +30,13 @@ struct NetworkEditView: View {
 #if os(iOS)
             List(selection: $selectedPane) {
                 basicSettings
-                NavigationLink("advanced_settings", value: EditPane.advanced)
-                NavigationLink("dns_settings", value: EditPane.dns)
-                NavigationLink("route_settings", value: EditPane.route)
-                NavigationLink("port_forwards", value: EditPane.portForwards)
-                NavigationLink("acl.title", value: EditPane.acl)
+                AdaptivePaneLink(titleKey: "advanced_settings", pane: EditPane.advanced, selection: $selectedPane)
+                AdaptivePaneLink(titleKey: "dns_settings", pane: EditPane.dns, selection: $selectedPane)
+                AdaptivePaneLink(titleKey: "route_settings", pane: EditPane.route, selection: $selectedPane)
+                AdaptivePaneLink(titleKey: "port_forwards", pane: EditPane.portForwards, selection: $selectedPane)
+                AdaptivePaneLink(titleKey: "acl.title", pane: EditPane.acl, selection: $selectedPane)
             }
-            .scrollDismissesKeyboard(.immediately)
+            .adaptiveScrollDismissesKeyboard()
 #else
             Form {
                 basicSettings
@@ -46,7 +46,7 @@ struct NetworkEditView: View {
                 NavigationLink("port_forwards") { portForwardsSettings }
                 NavigationLink("acl.title") { ACLSettingsView(acl: $profile.acl) }
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
 #endif
         }
     }
@@ -77,7 +77,7 @@ struct NetworkEditView: View {
                 .ignoresSafeArea()
             }
         }
-        .scrollDismissesKeyboard(.immediately)
+        .adaptiveScrollDismissesKeyboard()
     }
 
     var basicSettings: some View {
@@ -86,14 +86,14 @@ struct NetworkEditView: View {
                 Toggle("dhcp", isOn: $profile.dhcp)
 
                 if !profile.dhcp {
-                    LabeledContent("address") {
+                    AdaptiveLabeledContent("address") {
                         IPv4Field(ip: $profile.virtualIPv4.ip, length: $profile.virtualIPv4.length)
                     }
                 }
             }
 
             Section("network") {
-                LabeledContent("network_name") {
+                AdaptiveLabeledContent("network_name") {
                     TextField(
                         "easytier",
                         text: $profile.networkName,
@@ -103,7 +103,7 @@ struct NetworkEditView: View {
                         .multilineTextAlignment(.trailing)
                 }
                 
-                LabeledContent("network_secret") {
+                AdaptiveLabeledContent("network_secret") {
                     SecureField(
                         "common_text.empty",
                         text: $profile.networkSecret,
@@ -113,7 +113,7 @@ struct NetworkEditView: View {
                     .multilineTextAlignment(.trailing)
                 }
                 
-                LabeledContent("hostname") {
+                AdaptiveLabeledContent("hostname") {
                     TextField(
                         "common_text.default",
                         text: $profile.hostname,
@@ -148,13 +148,13 @@ struct NetworkEditView: View {
                                 prompt: Text("example.peer_url")
                             )
                             .labelsHidden()
-                            .font(.body.monospaced())
+                            .font(.adaptiveMonospaced(.body))
 
                             if let publicKey = peer.wrappedValue.peerPublicKey?
                                 .trimmingCharacters(in: .whitespacesAndNewlines),
                                !publicKey.isEmpty {
                                 (Text("peer_public_key") + Text(verbatim: ": \(publicKey)"))
-                                    .font(.caption.monospaced())
+                                    .font(.adaptiveMonospaced(.caption))
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -173,7 +173,7 @@ struct NetworkEditView: View {
     var advancedSettings: some View {
         Form {
             Section {
-                LabeledContent("mtu") {
+                AdaptiveLabeledContent("mtu") {
                     TextField(
                         "common_text.default",
                         text: Binding(
@@ -192,7 +192,7 @@ struct NetworkEditView: View {
                     .multilineTextAlignment(.trailing)
                     .numberKeyboardType()
                 }
-                LabeledContent("instance_recv_bps_limit") {
+                AdaptiveLabeledContent("instance_recv_bps_limit") {
                     TextField(
                         "example.instance_recv_bps_limit",
                         text: Binding(
@@ -233,22 +233,21 @@ struct NetworkEditView: View {
                     )
                 )
                 if profile.enableSecureMode {
-                    LabeledContent("local_private_key") {
-                        TextField(
-                            "common_text.empty",
+                    AdaptiveLabeledContent("local_private_key") {
+                        AdaptiveMultilineTextField(
+                            titleKey: "common_text.empty",
                             text: Binding(
                                 get: { profile.secureModeLocalPrivateKey },
                                 set: { profile.updateSecureModePrivateKey($0) }
                             ),
-                            prompt: Text("common_text.empty"),
-                            axis: .vertical
+                            prompt: Text("common_text.empty")
                         )
                         .labelsHidden()
-                        .font(.body.monospaced())
+                        .font(.adaptiveMonospaced(.body))
                         .adaptiveNoTextInputAutocapitalization()
                         .autocorrectionDisabled()
                     }
-                    LabeledContent("local_public_key") {
+                    AdaptiveLabeledContent("local_public_key") {
                         Group {
                             if profile.secureModeLocalPublicKey.isEmpty {
                                 Text("common_text.empty")
@@ -258,7 +257,7 @@ struct NetworkEditView: View {
                                     .textSelection(.enabled)
                             }
                         }
-                        .font(.body.monospaced())
+                        .font(.adaptiveMonospaced(.body))
                     }
                 }
             } header: {
@@ -273,10 +272,10 @@ struct NetworkEditView: View {
                     isOn: $profile.enableVPNPortal
                 )
                 if profile.enableVPNPortal {
-                    LabeledContent("vpn_portal_client_network") {
+                    AdaptiveLabeledContent("vpn_portal_client_network") {
                         IPv4Field(ip: $profile.vpnPortalClientCIDR.ip, length: $profile.vpnPortalClientCIDR.length)
                     }
-                    LabeledContent("vpn_portal_listen_port") {
+                    AdaptiveLabeledContent("vpn_portal_listen_port") {
                         TextField(
                             "example.vpn_portal_listen_port",
                             value: $profile.vpnPortalListenPort,
@@ -298,7 +297,7 @@ struct NetworkEditView: View {
                         prompt: Text("example.listener_url")
                     )
                         .labelsHidden()
-                        .font(.body.monospaced())
+                        .font(.adaptiveMonospaced(.body))
                 })
             }
             
@@ -312,7 +311,7 @@ struct NetworkEditView: View {
                             prompt: Text("example.network_name")
                         )
                             .labelsHidden()
-                            .font(.body.monospaced())
+                            .font(.adaptiveMonospaced(.body))
                     })
                 }
             } header: {
@@ -327,7 +326,7 @@ struct NetworkEditView: View {
                     isOn: $profile.enableSocks5
                 )
                 if profile.enableSocks5 {
-                    LabeledContent("listen_port") {
+                    AdaptiveLabeledContent("listen_port") {
                         TextField(
                             "example.socks5_port",
                             value: $profile.socks5Port,
@@ -349,7 +348,7 @@ struct NetworkEditView: View {
                         prompt: Text("example.mapped_listener_url")
                     )
                         .labelsHidden()
-                        .font(.body.monospaced())
+                        .font(.adaptiveMonospaced(.body))
                 })
             } header: {
                 Text("mapped_listeners")
@@ -374,8 +373,8 @@ struct NetworkEditView: View {
             }
         }
         .navigationTitle("advanced_settings")
-        .scrollDismissesKeyboard(.immediately)
-        .formStyle(.grouped)
+        .adaptiveScrollDismissesKeyboard()
+        .adaptiveGroupedFormStyle()
         .listEditingToolbar(
             isVisible: !profile.listenerURLs.isEmpty
                 || (profile.enableRelayNetworkWhitelist && !profile.relayNetworkWhitelist.isEmpty)
@@ -391,7 +390,7 @@ struct NetworkEditView: View {
                     isOn: $profile.enableMagicDNS
                 )
                 if profile.enableMagicDNS {
-                    LabeledContent("tld_dns_zone") {
+                    AdaptiveLabeledContent("tld_dns_zone") {
                         TextField(
                             "example.tld_dns_zone",
                             text: $profile.magicDNSTLD,
@@ -429,8 +428,8 @@ struct NetworkEditView: View {
             }
         }
         .navigationTitle("dns_settings")
-        .scrollDismissesKeyboard(.immediately)
-        .formStyle(.grouped)
+        .adaptiveScrollDismissesKeyboard()
+        .adaptiveGroupedFormStyle()
         .listEditingToolbar(
             isVisible: profile.enableOverrideDNS && !profile.overrideDNS.isEmpty
         )
@@ -474,11 +473,11 @@ struct NetworkEditView: View {
             }
         }
         .navigationTitle("route_settings")
-        .scrollDismissesKeyboard(.immediately)
+        .adaptiveScrollDismissesKeyboard()
         .sheet(isPresented: $showProxyCIDREditor) {
             proxyCIDREditor
         }
-        .formStyle(.grouped)
+        .adaptiveGroupedFormStyle()
         .listEditingToolbar(
             isVisible: !profile.proxyCIDRs.isEmpty
                 || !profile.exitNodes.isEmpty
@@ -548,8 +547,8 @@ struct NetworkEditView: View {
             })
         }
         .navigationTitle("port_forwards")
-        .scrollDismissesKeyboard(.immediately)
-        .formStyle(.grouped)
+        .adaptiveScrollDismissesKeyboard()
+        .adaptiveGroupedFormStyle()
         .listEditingToolbar(isVisible: !profile.portForwards.isEmpty)
     }
     
@@ -562,17 +561,17 @@ struct NetworkEditView: View {
                             .foregroundStyle(.secondary)
                         Spacer()
                         Text(proxyCIDR.wrappedValue.cidrString)
-                            .font(.body.monospaced())
+                            .font(.adaptiveMonospaced(.body))
                         Image(systemName: "arrow.right")
                             .foregroundStyle(.secondary)
                         Text(proxyCIDR.wrappedValue.mappedCIDRString)
-                            .font(.body.monospaced())
+                            .font(.adaptiveMonospaced(.body))
                     } else {
                         Text("proxy")
                             .foregroundStyle(.secondary)
                         Spacer()
                         Text(proxyCIDR.wrappedValue.cidrString)
-                            .font(.body.monospaced())
+                            .font(.adaptiveMonospaced(.body))
                     }
                 }
                 .contentShape(Rectangle())
@@ -582,27 +581,27 @@ struct NetworkEditView: View {
                 }
             })
         }
-        .formStyle(.grouped)
+        .adaptiveGroupedFormStyle()
     }
     
     var proxyCIDREditor: some View {
-        NavigationStack {
+        AdaptiveNavigationStack {
             Form {
                 Section("common_text.proxy_cidr") {
-                    LabeledContent("cidr") {
+                    AdaptiveLabeledContent("cidr") {
                         IPv4Field(ip: $editingProxyCIDR.cidr, length: $editingProxyCIDR.length)
                     }
                 }
                 Section("common_text.mapped_cidr") {
                     Toggle("common_text.enable", isOn: $editingProxyCIDR.enableMapping)
                     if editingProxyCIDR.enableMapping {
-                        LabeledContent("cidr") {
+                        AdaptiveLabeledContent("cidr") {
                             IPv4Field(ip: $editingProxyCIDR.mappedCIDR, length: $editingProxyCIDR.length, disabledLengthEdit: true)
                         }
                     }
                 }
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
             .navigationTitle("common_text.edit_proxy_cidr")
             .adaptiveNavigationBarTitleInline()
             .toolbar {
@@ -652,26 +651,25 @@ struct PeerPublicKeyEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        AdaptiveNavigationStack {
             Form {
                 Section("initial_node") {
-                    LabeledContent("URL") {
+                    AdaptiveLabeledContent("URL") {
                         Text(context.uri)
-                            .font(.body.monospaced())
+                            .font(.adaptiveMonospaced(.body))
                             .textSelection(.enabled)
                     }
                 }
 
                 Section {
-                    TextField(
-                        "peer_public_key",
+                    AdaptiveMultilineTextField(
+                        titleKey: "peer_public_key",
                         text: $publicKey,
                         prompt: Text("peer_public_key"),
-                        axis: .vertical
+                        limitsLines: true
                     )
                     .labelsHidden()
-                    .font(.body.monospaced())
-                    .lineLimit(2...4)
+                    .font(.adaptiveMonospaced(.body))
                     .adaptiveNoTextInputAutocapitalization()
                     .autocorrectionDisabled()
 
@@ -695,7 +693,7 @@ struct PeerPublicKeyEditor: View {
                     }
                 }
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
             .navigationTitle("set_peer_public_key")
             .adaptiveNavigationBarTitleInline()
             .toolbar {
@@ -734,7 +732,7 @@ struct PeerPublicKeyEditor: View {
 @available(iOS 17.0, macOS 14.0, *)
 #Preview("Network Edit Portrait") {
     @Previewable @State var profile = NetworkProfile()
-    NavigationStack {
+    AdaptiveNavigationStack {
         NetworkEditView(profile: $profile)
     }
 }

@@ -64,11 +64,11 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
     }
 
     var body: some View {
-        NavigationStack {
+        AdaptiveNavigationStack {
             AdaptiveNavigation(primaryColumn, secondaryColumn, showNav: $selectedPane)
                 .navigationTitle("settings")
                 .adaptiveNavigationBarTitleInline()
-                .scrollDismissesKeyboard(.immediately)
+                .adaptiveScrollDismissesKeyboard()
         }
     }
     
@@ -82,7 +82,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             Form {
                 settingsContent
             }
-            .formStyle(.grouped)
+            .adaptiveGroupedFormStyle()
 #endif
         }
         .alert(item: $settingsErrorMessage) { msg in
@@ -164,7 +164,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
     var settingsContent: some View {
         Group {
             Section("general") {
-                LabeledContent("status_refresh_rate") {
+                AdaptiveLabeledContent("status_refresh_rate") {
                     HStack {
                         TextField(
                             "1.0",
@@ -205,7 +205,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                     }
                 }
                 .disabled(manager.status != .disconnected)
-                LabeledContent("log_max_size") {
+                AdaptiveLabeledContent("log_max_size") {
                     HStack {
                         TextField(
                             "\(EasyTierOptions.defaultLogMaxSizeMB)",
@@ -226,7 +226,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                         logMaxSizeMB = 0
                     }
                 }
-                LabeledContent("log_preserved_lines") {
+                AdaptiveLabeledContent("log_preserved_lines") {
                     TextField(
                         "1000",
                         value: $logPreservedLines,
@@ -286,20 +286,20 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
 #endif
 
             Section("about.title") {
-                LabeledContent("app") {
+                AdaptiveLabeledContent("app") {
                     Text("EasyTier")
                 }
-                LabeledContent("version") {
+                AdaptiveLabeledContent("version") {
                     Text(appVersion)
                 }
-                LabeledContent("core_version") {
+                AdaptiveLabeledContent("core_version") {
                     Text(manager.coreVersion.detailedVersion)
                 }
                 Link("about.homepage", destination: URL(string: "https://github.com/EasyTier/EasyTier-iOS")!)
                 Link("about.privacy_policy", destination: URL(string: "https://easytier.cn/guide/privacy.html")!)
                 
 #if os(iOS)
-                NavigationLink("about.license", value: SettingsPane.license)
+                AdaptivePaneLink(titleKey: "about.license", pane: SettingsPane.license, selection: $selectedPane)
 #else
                 NavigationLink("about.license") {
                     openSourceLicenseView
@@ -321,7 +321,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             
             You should have received a copy of the GNU General Public License along with this program. If not, see <http://www.gnu.org/licenses/>.
             """)
-                .font(.caption.monospaced())
+                .font(.adaptiveMonospaced(.caption))
             }
             Section("EasyTier") {
                 Text("""
@@ -390,7 +390,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
 
             If the Library as you received it specifies that a proxy can decide whether future versions of the GNU Lesser General Public License shall apply, that proxy's public statement of acceptance of any version is permanent authorization for you to choose that version for the Library.
             """)
-                .font(.caption.monospaced())
+                .font(.adaptiveMonospaced(.caption))
             }
             Section("TOMLKit") {
                 Text("""
@@ -404,7 +404,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
 
             THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             """)
-                .font(.caption.monospaced())
+                .font(.adaptiveMonospaced(.caption))
             }
         }
         .navigationTitle("about.license")

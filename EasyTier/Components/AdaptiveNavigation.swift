@@ -47,7 +47,7 @@ extension View {
             return self.navigationDestination(item: item) { _ in
                 destination()
             }
-        } else {
+        } else if #available(iOS 16.0, macOS 13.0, *) {
             return self.navigationDestination(
                 isPresented: Binding(
                     get: { item.wrappedValue != nil },
@@ -60,6 +60,27 @@ extension View {
             ) {
                 destination()
             }
+        } else {
+            // iOS 15 fallback: `navigationDestination` requires iOS 16, so
+            // push the secondary column through a hidden `isActive` link
+            // driven by the same selection binding.
+            return self.background(
+                NavigationLink(
+                    isActive: Binding(
+                        get: { item.wrappedValue != nil },
+                        set: { isActive in
+                            if !isActive {
+                                item.wrappedValue = nil
+                            }
+                        }
+                    )
+                ) {
+                    destination()
+                } label: {
+                    EmptyView()
+                }
+                .hidden()
+            )
         }
     }
 }

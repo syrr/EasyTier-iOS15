@@ -62,7 +62,7 @@ struct ACLSettingsView: View {
                     NavigationLink {
                         ACLGroupEditorView(acl: aclBinding)
                     } label: {
-                        LabeledContent {
+                        AdaptiveLabeledContent {
                             Text("\(groupNames.count)")
                                 .foregroundStyle(.secondary)
                         } label: {
@@ -75,8 +75,8 @@ struct ACLSettingsView: View {
             }
         }
         .navigationTitle("acl.title")
-        .scrollDismissesKeyboard(.immediately)
-        .formStyle(.grouped)
+        .adaptiveScrollDismissesKeyboard()
+        .adaptiveGroupedFormStyle()
         .confirmationDialog(
             "acl.disable_confirmation",
             isPresented: $showDisableConfirmation,
@@ -177,12 +177,12 @@ private struct ACLChainEditorView: View {
         Form {
             Section {
                 Toggle("acl.chain_enabled", isOn: $chain.enabled)
-                LabeledContent("acl.chain_name") {
+                AdaptiveLabeledContent("acl.chain_name") {
                     TextField("acl.chain_name", text: $chain.name)
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("acl.chain_type") {
+                AdaptiveLabeledContent("acl.chain_type") {
                     Picker("acl.chain_type", selection: $chain.chainType) {
                         ForEach(ACLChainType.configurableCases) { type in
                             Text(type.localizedKey).tag(type)
@@ -190,7 +190,7 @@ private struct ACLChainEditorView: View {
                     }
                     .labelsHidden()
                 }
-                LabeledContent("acl.default_action") {
+                AdaptiveLabeledContent("acl.default_action") {
                     Picker("acl.default_action", selection: $chain.defaultAction) {
                         ForEach(ACLAction.configurableCases) { action in
                             Text(action.localizedKey).tag(action)
@@ -203,8 +203,7 @@ private struct ACLChainEditorView: View {
             }
 
             Section("acl.chain_description") {
-                TextField("acl.chain_description_placeholder", text: $chain.description, axis: .vertical)
-                    .lineLimit(2...4)
+                AdaptiveMultilineTextField(titleKey: "acl.chain_description_placeholder", text: $chain.description, limitsLines: true)
             }
 
             Section {
@@ -237,8 +236,8 @@ private struct ACLChainEditorView: View {
             }
         }
         .navigationTitle(chain.name.isEmpty ? "ACL Chain" : chain.name)
-        .scrollDismissesKeyboard(.immediately)
-        .formStyle(.grouped)
+        .adaptiveScrollDismissesKeyboard()
+        .adaptiveGroupedFormStyle()
         .listEditingToolbar(isVisible: !chain.rules.isEmpty)
     }
 
@@ -299,7 +298,7 @@ private struct ACLRuleRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 Text(criteria)
-                    .font(.caption2.monospaced())
+                    .font(.adaptiveMonospaced(.caption2))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
@@ -320,12 +319,12 @@ private struct ACLRuleEditorView: View {
         Form {
             Section {
                 Toggle("acl.rule_enabled", isOn: $rule.enabled)
-                LabeledContent("acl.rule_name") {
+                AdaptiveLabeledContent("acl.rule_name") {
                     TextField("acl.rule_name", text: $rule.name)
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("acl.protocol") {
+                AdaptiveLabeledContent("acl.protocol") {
                     Picker("acl.protocol", selection: $rule.protocolType) {
                         ForEach(ACLProtocol.configurableCases) { protocolType in
                             Text(protocolType.localizedKey).tag(protocolType)
@@ -333,7 +332,7 @@ private struct ACLRuleEditorView: View {
                     }
                     .labelsHidden()
                 }
-                LabeledContent("acl.action") {
+                AdaptiveLabeledContent("acl.action") {
                     Picker("acl.action", selection: $rule.action) {
                         ForEach(ACLAction.configurableCases) { action in
                             Text(action.localizedKey).tag(action)
@@ -343,7 +342,7 @@ private struct ACLRuleEditorView: View {
                     .pickerStyle(.segmented)
                     .frame(maxWidth: 220)
                 }
-                LabeledContent("acl.priority") {
+                AdaptiveLabeledContent("acl.priority") {
                     Text("\(rule.priority)")
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
@@ -351,8 +350,7 @@ private struct ACLRuleEditorView: View {
             }
 
             Section("acl.rule_description") {
-                TextField("acl.rule_description_placeholder", text: $rule.description, axis: .vertical)
-                    .lineLimit(2...4)
+                AdaptiveMultilineTextField(titleKey: "acl.rule_description_placeholder", text: $rule.description, limitsLines: true)
             }
 
             ACLStringListEditor(
@@ -396,14 +394,14 @@ private struct ACLRuleEditorView: View {
 
             Section {
                 Toggle("acl.stateful", isOn: $rule.stateful)
-                LabeledContent("acl.rate_limit") {
+                AdaptiveLabeledContent("acl.rate_limit") {
                     TextField("0", text: uint32Binding($rule.rateLimit), prompt: Text("0"))
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
                         .numberKeyboardType()
                         .frame(maxWidth: 140)
                 }
-                LabeledContent("acl.burst_limit") {
+                AdaptiveLabeledContent("acl.burst_limit") {
                     TextField("0", text: uint32Binding($rule.burstLimit), prompt: Text("0"))
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
@@ -422,8 +420,8 @@ private struct ACLRuleEditorView: View {
             }
         }
         .navigationTitle(rule.name.isEmpty ? String(localized: "acl.edit_rule") : rule.name)
-        .scrollDismissesKeyboard(.immediately)
-        .formStyle(.grouped)
+        .adaptiveScrollDismissesKeyboard()
+        .adaptiveGroupedFormStyle()
         .onChange(of: rule.rateLimit) { newValue in
             if newValue > 0 && rule.burstLimit == 0 {
                 rule.burstLimit = max(1, newValue)
@@ -444,7 +442,7 @@ private struct ACLStringListEditor: View {
                 HStack {
                     TextField("", text: valueBinding(at: index), prompt: Text(verbatim: placeholder))
                         .labelsHidden()
-                        .font(.body.monospaced())
+                        .font(.adaptiveMonospaced(.body))
                         .adaptiveNoTextInputAutocapitalization()
                         .autocorrectionDisabled()
                     Button(role: .destructive) {
@@ -579,11 +577,11 @@ private struct ACLGroupEditorView: View {
             }
         }
         .navigationTitle("acl.groups")
-        .scrollDismissesKeyboard(.immediately)
-        .formStyle(.grouped)
+        .adaptiveScrollDismissesKeyboard()
+        .adaptiveGroupedFormStyle()
         .listEditingToolbar(isVisible: !acl.aclV1.group.declares.isEmpty)
         .sheet(item: $editingGroup) { context in
-            NavigationStack {
+            AdaptiveNavigationStack {
                 ACLGroupIdentityEditorView(
                     identity: context.identity,
                     existingNames: existingNames(excluding: context.index)
@@ -706,14 +704,14 @@ private struct ACLGroupIdentityEditorView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("acl.group_name") {
+                AdaptiveLabeledContent("acl.group_name") {
                     TextField("acl.group_name", text: $identity.groupName)
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
                         .adaptiveNoTextInputAutocapitalization()
                         .autocorrectionDisabled()
                 }
-                LabeledContent("acl.group_secret") {
+                AdaptiveLabeledContent("acl.group_secret") {
                     SecureField(
                         "common_text.empty",
                         text: $identity.groupSecret,
@@ -731,7 +729,7 @@ private struct ACLGroupIdentityEditorView: View {
         }
         .navigationTitle("acl.edit_group")
         .adaptiveNavigationBarTitleInline()
-        .formStyle(.grouped)
+        .adaptiveGroupedFormStyle()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button {
@@ -846,7 +844,7 @@ private extension ACLProtocol {
             members: ["admin"]
         ))
     )
-    NavigationStack {
+    AdaptiveNavigationStack {
         ACLSettingsView(acl: $acl)
     }
 }
