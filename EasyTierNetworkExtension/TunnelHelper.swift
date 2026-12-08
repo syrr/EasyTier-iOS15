@@ -114,6 +114,31 @@ func setNonBlocking(fd: Int32) -> Bool {
     return true
 }
 
+
+// MARK: - iOS 15 diagnostic breadcrumbs
+// The Rust log stays empty when the extension dies before/while the core
+// starts, so the provider appends one line per lifecycle stage to a file in
+// the App Group. The host app shows it on the log page.
+private let breadcrumbLock = NSLock()
+
+func breadcrumb(_ message: String) {
+    breadcrumbLock.lock()
+    defer { breadcrumbLock.unlock() }
+    guard let containerURL = FileManager.default
+        .containerURL(forSecurityApplicationGroupIdentifier: APP_GROUP_ID) else { return }
+    let url = containerURL.appendingPathComponent(BREADCRUMB_FILENAME)
+    if !FileManager.default.fileExists(atPath: url.path) {
+        try? "".write(to: url, atomically: true, encoding: .utf8)
+    }
+    let availableMB = os_proc_available_memory() / (1024 * 1024)
+    let line = "\(ISO8601DateFormatter().string(from: Date())) [avail \(availableMB)MB] \(message)\n"
+    guard let data = line.data(using: .utf8),
+          let handle = try? FileHandle(forWritingTo: url) else { return }
+    defer { try? handle.close() }
+    _ = try? handle.seekToEnd()
+    try? handle.write(contentsOf: data)
+}
+
 func initRustLogger(level: LogLevel, maxSizeMB: Int = EasyTierOptions.defaultLogMaxSizeMB) {
     guard let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: APP_GROUP_ID) else {
         logger.error("initRustLogger() failed: App Group container not found")
