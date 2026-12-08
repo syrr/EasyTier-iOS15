@@ -101,16 +101,17 @@ private struct VerticalBarAwareLabelStyle: ViewModifier {
 
 extension ToolbarContent {
     /// Prefers placing the item in the vertical bar (e.g. on iPhone Duo) when one is present.
-    @ToolbarContentBuilder
     func adaptiveVerticalPreferred() -> some ToolbarContent {
 #if os(iOS)
+        // Not a @ToolbarContentBuilder conditional: _ConditionalContent's
+        // ToolbarContent conformance requires iOS 16.
         if #available(iOS 27.1, *) {
-            self.axisBehavior(.verticalPreferred)
+            return self.axisBehavior(.verticalPreferred)
         } else {
-            self
+            return self
         }
 #else
-        self
+        return self
 #endif
     }
 }

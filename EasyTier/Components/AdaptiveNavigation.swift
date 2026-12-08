@@ -43,12 +43,14 @@ extension View {
         item: Binding<Enum?>,
         @ViewBuilder destination: @escaping () -> Destination
     ) -> some View {
+        // AnyView erasure: the three branches have different underlying
+        // types and the compiler does not unify them as one opaque type.
         if #available(iOS 17.0, macOS 14.0, *) {
-            return self.navigationDestination(item: item) { _ in
+            return AnyView(self.navigationDestination(item: item) { _ in
                 destination()
-            }
+            })
         } else if #available(iOS 16.0, macOS 13.0, *) {
-            return self.navigationDestination(
+            return AnyView(self.navigationDestination(
                 isPresented: Binding(
                     get: { item.wrappedValue != nil },
                     set: { isPresented in
@@ -59,12 +61,12 @@ extension View {
                 )
             ) {
                 destination()
-            }
+            })
         } else {
             // iOS 15 fallback: `navigationDestination` requires iOS 16, so
             // push the secondary column through a hidden `isActive` link
             // driven by the same selection binding.
-            return self.background(
+            return AnyView(self.background(
                 NavigationLink(
                     isActive: Binding(
                         get: { item.wrappedValue != nil },
@@ -80,7 +82,7 @@ extension View {
                     EmptyView()
                 }
                 .hidden()
-            )
+            ))
         }
     }
 }
