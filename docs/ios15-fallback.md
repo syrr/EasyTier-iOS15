@@ -64,6 +64,18 @@ is held at the version the stable `Core` lock already uses.
 
 ## Testing
 
+Verified on a real device on 2026-12-08 (iPhone 12 mini, iOS 15.7,
+TrollStore 2.1.5): create network, connect, repeated disconnect /
+reconnect, node visible on the status page, and traffic to another
+machine on the network all work. NE available memory stayed around
+42 MB. Note: the first build (1.2.4 (4)) instantly disconnected with an
+empty log on the same device; reinstalling over it with the breadcrumb
+build (1.2.4 (6)) fixed it — root cause not fully identified (suspected
+first-install NE/VPN profile registration issue or a timing race). If
+instant disconnect happens, reinstall once; the log page shows NE
+lifecycle breadcrumbs (`ne-breadcrumbs.log` in the App Group) for
+diagnosis.
+
 Xcode 27 cannot deploy to or debug an iOS 15 device and ships no iOS 15
 simulator runtime, so verification is: CI archive build, then install
 the TrollStore IPA on a real iOS 15 device and check

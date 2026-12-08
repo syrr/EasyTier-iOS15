@@ -129,6 +129,11 @@ func breadcrumb(_ message: String) {
     let url = containerURL.appendingPathComponent(BREADCRUMB_FILENAME)
     if !FileManager.default.fileExists(atPath: url.path) {
         try? "".write(to: url, atomically: true, encoding: .utf8)
+    } else if let size = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int,
+              size > 256 * 1024,
+              let data = try? Data(contentsOf: url) {
+        // Keep only the tail so the diagnostic file stays bounded.
+        try? data.suffix(64 * 1024).write(to: url, options: .atomic)
     }
     let availableMB = os_proc_available_memory() / (1024 * 1024)
     let line = "\(ISO8601DateFormatter().string(from: Date())) [avail \(availableMB)MB] \(message)\n"
