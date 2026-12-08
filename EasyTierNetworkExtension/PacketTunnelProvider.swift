@@ -506,8 +506,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     // start (jetsam/watchdog), the last heartbeat + available memory shows it.
     private func startHeartbeat(generation: UInt64) {
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            for _ in 0..<30 {
-                Thread.sleep(forTimeInterval: 2)
+            for _ in 0..<6 {
+                Thread.sleep(forTimeInterval: 10)
                 guard let self, self.activeTunnelGeneration == generation else { return }
                 breadcrumb("heartbeat")
             }
