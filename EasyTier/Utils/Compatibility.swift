@@ -125,7 +125,11 @@ extension ToolbarContent {
 /// `NavigationStack` requires iOS 16 / macOS 13. On iOS 15 this falls back
 /// to a stack-styled `NavigationView`.
 struct AdaptiveNavigationStack<Content: View>: View {
-    @ViewBuilder var content: Content
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
 
     var body: some View {
         if #available(iOS 16.0, macOS 13.0, *) {
